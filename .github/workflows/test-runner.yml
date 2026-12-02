@@ -1,0 +1,39 @@
+
+name: Test Local Windows Runner
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: [self-hosted, windows, x64, aras-local]
+
+    steps:
+      - name: Display machine information
+        shell: powershell
+        run: |
+          Write-Host "GitHub Runner is working!"
+          Write-Host "Computer Name: $env:COMPUTERNAME"
+          Write-Host "User: $env:USERNAME"
+
+      - name: Verify Aras utility
+        shell: powershell
+        run: |
+          $Path = "D:\Aras and Related Softwares\Aras_28\Aras28\PackageImportExportUtilities\ConsoleUpgrade\ConsoleUpgrade.exe"
+
+          if (Test-Path $Path) {
+              Write-Host "ConsoleUpgrade.exe found!"
+          }
+          else {
+              throw "ConsoleUpgrade.exe not found!"
+          }
+
+      - name: Verify repository access
+        shell: powershell
+        run: |
+          Write-Host "Runner workspace:"
+          Write-Host $env:GITHUB_WORKSPACE
+
+          if (!(Test-Path $env:GITHUB_WORKSPACE)) {
+              throw "Workspace not found!"
+          }
