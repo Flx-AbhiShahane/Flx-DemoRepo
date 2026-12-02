@@ -1,0 +1,60 @@
+
+name: Deploy Aras Package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: local-aras-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Local Aras
+    if: github.ref == 'refs/heads/main'
+
+    runs-on: [self-hosted, windows, x64, aras-local]
+
+    steps:
+
+      # Step 1: Checkout approved repository code
+      - name: Checkout Main Branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      # Step 2: Verify deployment files
+      - name: Validate Deployment Files
+        shell: powershell
+        run: |
+          $Script = Join-Path $env:GITHUB_WORKSPACE "scripts\Deploy-ArasPackage.ps1"
+          $Manifest = Join-Path $env:GITHUB_WORKSPACE "Abhishek_Shahane_BV_1\imports.mf"
+
+          if (!(Test-Path $Script)) {
+              throw "Deployment script not found!"
+          }
+
+          if (!(Test-Path $Manifest)) {
+              throw "Manifest file not found!"
+          }
+
+          Write-Host "Deployment files validated."
+
+      # Step 3: Import package into Aras
+      - name: Deploy Aras Package
+        shell: powershell
+        env:
+          ARAS_PASSWORD: ${{ secrets.ARAS_PASSWORD }}
+
+        run: |
+          $Script = Join-Path $env:GITHUB_WORKSPACE "scripts\Deploy-ArasPackage.ps1"
+
+          & $Script
+
+          if ($LASTEXITCODE -ne 0) {
+              throw "Aras deployment failed!"
+          }
