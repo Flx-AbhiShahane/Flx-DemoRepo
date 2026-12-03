@@ -28,7 +28,7 @@ if (!(Test-Path $Manifest)) {
 }
 
 # Get password securely from environment
-$Password = $env:innovator
+$Password = $env:ARAS_PASSWORD
 
 if ([string]::IsNullOrWhiteSpace($Password)) {
     throw "ARAS_PASSWORD is missing!"
