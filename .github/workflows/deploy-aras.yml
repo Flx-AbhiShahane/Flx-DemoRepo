@@ -63,7 +63,7 @@ jobs:
             echo ERROR: Package folder input is empty!
             exit /b 1
           )
-          powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%GITHUB_WORKSPACE%\scripts\Deploy-ArasPackage.ps1"
+          powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%GITHUB_WORKSPACE%\scripts\Deploy-ArasPackage.ps1" -PackageFolder "%PACKAGE_FOLDER%"
 
           if errorlevel 1 (
             echo ERROR: Aras deployment failed!
