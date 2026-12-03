@@ -1,0 +1,9 @@
+﻿<AML>
+ <Item type="CommandBarButton" id="B66C965A92AB472D85B1AC3B005CE294" action="add">
+  <image>../images/FailureMode.svg</image>
+  <include_events>UpdateState</include_events>
+  <label xml:lang="en">Promote Part</label>
+  <tooltip_template xml:lang="en">Promote Part</tooltip_template>
+  <name>ADS_PromotePart_TGVContextMenu</name>
+ </Item>
+</AML>

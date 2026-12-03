@@ -1,0 +1,28 @@
+﻿<AML>
+ <Item type="Method" id="74DBD57A767C4C1FB606FDE5B6FB2D50" action="add">
+  <execution_allowed_to keyed_name="World" type="Identity">A73B655731924CD0B027E4F4D5FCC0A9</execution_allowed_to>
+  <method_code><![CDATA[//debugger;
+const selectedRowId = options.tgvModule._grid.settings.selectedRows;
+if (!selectedRowId || selectedRowId.length === 0) 
+{
+    return { disabled: true, hidden: false };
+}
+
+const selectedItem = options.tgvModule.getRow(selectedRowId[0]);
+const selectedItemData = selectedItem?.cells?.[0]?.data;
+if (!selectedItemData) 
+{
+    return { disabled: true, hidden: false };
+}
+
+const jsonData = typeof selectedItemData === "string"? JSON.parse(selectedItemData): selectedItemData;
+if (jsonData.type === "Part") 
+{
+    return { disabled: false, hidden: false };
+}
+
+return { disabled: true, hidden: false };]]></method_code>
+  <method_type>JavaScript</method_type>
+  <name>ADS_Enable_Disable_Toolbar</name>
+ </Item>
+</AML>
