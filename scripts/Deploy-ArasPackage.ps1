@@ -15,7 +15,7 @@ $ConsoleUpgrade = "D:\Aras and Related Softwares\Aras_28\Aras28\PackageImportExp
 
 # Manifest location
 $Manifest = Join-Path $Root `
-    "E:\Watlow\Git\Flx-DemoRepo\Abhishek_Shahane_BV_1\imports.mf"
+    "Abhishek_Shahane_BV_1\imports.mf"
 
 # Validate utility
 if (!(Test-Path $ConsoleUpgrade)) {
