@@ -1,0 +1,10 @@
+﻿<AML>
+ <Item type="CommandBarButton" id="B9A883C0B20247DB95B495EA764965D2" action="add">
+  <image>../images/FailureMode.svg</image>
+  <include_events>UpdateState</include_events>
+  <label xml:lang="en">Promote Part</label>
+  <on_init_handler keyed_name="ADS_Enable_Disable_Toolbar" type="Method">74DBD57A767C4C1FB606FDE5B6FB2D50</on_init_handler>
+  <tooltip_template xml:lang="en">Promote Part</tooltip_template>
+  <name>ADS_PromotePart_TGVToolbar</name>
+ </Item>
+</AML>
