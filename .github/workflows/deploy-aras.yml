@@ -55,8 +55,14 @@ jobs:
         shell: cmd
         env:
           ARAS_PASSWORD: ${{ secrets.ARAS_PASSWORD }}
-          PACKAGE_FOLDER: ${{ inputs.package_folder }}
+          PACKAGE_FOLDER: ${{ github.event.inputs.package_folder }}
         run: |
+          echo Selected package: "%PACKAGE_FOLDER%"
+
+          if "%PACKAGE_FOLDER%"=="" (
+            echo ERROR: Package folder input is empty!
+            exit /b 1
+          )
           powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%GITHUB_WORKSPACE%\scripts\Deploy-ArasPackage.ps1"
 
           if errorlevel 1 (
