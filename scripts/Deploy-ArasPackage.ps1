@@ -38,7 +38,7 @@ if (!$PackagePath.StartsWith(
 }
 
 # Aras utility location
-$ConsoleUpgrade = "D:\Aras and Related Softwares\Aras_28\Aras28\PackageImportExportUtilities\ConsoleUpgrade\ConsoleUpgrade.exe"
+$ConsoleUpgrade = "D:\Aras and Related Softwares\Latest_Import_Export_Utilities\ConsoleUpgrade\ConsoleUpgrade.exe"
 
 # Manifest location
 $Manifest = Join-Path $PackagePath "imports.mf"
