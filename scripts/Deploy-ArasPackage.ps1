@@ -84,7 +84,6 @@ $Arguments = @(
     "import"
     "merge"
     "verbose"
-    "log=$LogFile"
 )
 
 # Execute ConsoleUpgrade
