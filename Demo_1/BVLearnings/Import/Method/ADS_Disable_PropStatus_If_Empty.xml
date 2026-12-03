@@ -1,0 +1,61 @@
+﻿<AML>
+ <Item type="Method" id="1FE737E77B7E47BB91963531237A3A96" action="add">
+  <comments>onFormPopulate method on Part form</comments>
+  <execution_allowed_to keyed_name="World" type="Identity">A73B655731924CD0B027E4F4D5FCC0A9</execution_allowed_to>
+  <method_code><![CDATA[debugger;
+
+//1] For Part_Status logic:
+var propertyName = "ads_status";
+
+var field = getFieldByName(propertyName);
+
+if (field) {
+    var value = document.thisItem.getProperty(propertyName, "");
+
+    if (value && value.trim() !== "") {
+        field.style.display = "";
+    } else {
+        field.style.display = "none";
+    }
+}
+
+//2] For Documents Relationship Tab Logic:
+// const tabbar = parent.relationships.relTabbar;
+// const state = document.thisItem.getProperty('state'); ​
+// const statesToHideDocsForPart = ['Released'];​
+
+// const hideDocsTab = !state || statesToHideDocsForPart.includes(state);​
+// const strPartDocsTabId = '09CBB0294FAB477AA7300906DC035462';​
+
+// if (state === 'Preliminary') 
+// {​
+//     tabbar.setTabVisible(strPartDocsTabId, !hideDocsTab);​
+// }​
+
+//3] Logic for showing Manufacturing Info Form:
+const strState = document.thisItem.getProperty("state","");
+const topWindow = window.TopWindowHelper.getMostTopWindowWithAras();
+const formElement = topWindow.document.getElementsByClassName("aras-switcher-pane aras-switcher-pane_active")[1];
+const mfgInfoGrpBox = document.getElementsByName("_mfgInfo_gb")[0];
+
+if(strState=="In Review")
+{
+    if(mfgInfoGrpBox!= undefined  && formElement!=undefined)
+    {
+        mfgInfoGrpBox.style.display="";
+        formElement.getElementsByTagName('aras-form')[0].setAttribute('style', "height: 360px;");
+    }
+}
+else 
+{
+    if(mfgInfoGrpBox!= undefined  && formElement!=undefined)
+    {
+        mfgInfoGrpBox.style.display="none";
+        formElement.getElementsByTagName('aras-form')[0].setAttribute('style', "height: 360px;");        
+    }
+}
+]]></method_code>
+  <method_type>JavaScript</method_type>
+  <name>ADS_Disable_PropStatus_If_Empty</name>
+ </Item>
+</AML>

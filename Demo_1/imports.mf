@@ -1,0 +1,6 @@
+<imports>
+  <package name="com.aras.innovator.solution.PLM" path="PLM\Import">
+    <dependson name="com.aras.innovator.solution.ApplicationCore" />
+  </package>
+  <package name="com.ADS.BVLearnings" path="BVLearnings\Import" />
+</imports>
