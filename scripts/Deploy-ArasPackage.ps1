@@ -1,5 +1,8 @@
 
 param(
+    [Parameter(Mandatory = $true)]
+    [string]$PackageFolder,
+
     [string]$Server = "http://localhost/Aras_38",
     [string]$Database = "Aras_38_OOTB",
     [string]$Username = "root",
@@ -10,29 +13,52 @@ $ErrorActionPreference = "Stop"
 
 # Repository root
 $Root = Split-Path -Parent $PSScriptRoot
+$Root = [System.IO.Path]::GetFullPath($Root)
+
+# Validate package folder name
+if ($PackageFolder -notmatch '^[A-Za-z0-9._-]+$' -or
+    $PackageFolder -eq "." -or
+    $PackageFolder -eq "..") {
+    throw "Invalid package folder name: $PackageFolder"
+}
+
+# Resolve package directory
+$PackagePath = [System.IO.Path]::GetFullPath(
+    (Join-Path $Root $PackageFolder)
+)
+
+# Ensure package is directly inside repository root
+$ExpectedPrefix = $Root.TrimEnd('\') + '\'
+
+if (!$PackagePath.StartsWith(
+    $ExpectedPrefix,
+    [System.StringComparison]::OrdinalIgnoreCase
+)) {
+    throw "Package folder must be inside repository root."
+}
 
 # Aras utility location
 $ConsoleUpgrade = "D:\Aras and Related Softwares\Aras_28\Aras28\PackageImportExportUtilities\ConsoleUpgrade\ConsoleUpgrade.exe"
 
 # Manifest location
-$Manifest = Join-Path $Root "Abhishek_Shahane_BV_1\imports.mf"
+$Manifest = Join-Path $PackagePath "imports.mf"
 
 # Manifest directory
-$ManifestDirectory = Split-Path -Parent $Manifest
+$ManifestDirectory = $PackagePath
 
 # Validate utility
-if (!(Test-Path $ConsoleUpgrade)) {
+if (!(Test-Path $ConsoleUpgrade -PathType Leaf)) {
     throw "ConsoleUpgrade.exe not found: $ConsoleUpgrade"
 }
 
-# Validate manifest
-if (!(Test-Path $Manifest)) {
-    throw "Manifest file not found: $Manifest"
+# Validate package folder
+if (!(Test-Path $PackagePath -PathType Container)) {
+    throw "Package folder not found: $PackagePath"
 }
 
-# Validate manifest directory
-if (!(Test-Path $ManifestDirectory)) {
-    throw "Manifest directory not found: $ManifestDirectory"
+# Validate manifest
+if (!(Test-Path $Manifest -PathType Leaf)) {
+    throw "Manifest file not found: $Manifest"
 }
 
 # Get password securely from environment
@@ -43,9 +69,10 @@ if ([string]::IsNullOrWhiteSpace($Password)) {
 }
 
 Write-Host "Starting Aras package deployment..."
+Write-Host "Selected package: $PackageFolder"
 Write-Host "Manifest: $Manifest"
-Write-Host "Manifest directory: $ManifestDirectory"
 
+# ConsoleUpgrade arguments
 $Arguments = @(
     "server=$Server"
     "database=$Database"
