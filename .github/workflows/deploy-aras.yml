@@ -22,7 +22,7 @@ jobs:
     steps:
       # Step 1: Checkout approved repository code
       - name: Checkout Main Branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: main
           persist-credentials: false
