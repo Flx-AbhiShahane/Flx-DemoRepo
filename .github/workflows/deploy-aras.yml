@@ -14,12 +14,12 @@ concurrency:
 jobs:
   deploy:
     name: Deploy to Local Aras
+
     if: github.ref == 'refs/heads/main'
 
     runs-on: [self-hosted, windows, x64, aras-local]
 
     steps:
-
       # Step 1: Checkout approved repository code
       - name: Checkout Main Branch
         uses: actions/checkout@v4
@@ -29,34 +29,31 @@ jobs:
 
       # Step 2: Verify deployment files
       - name: Validate Deployment Files
-        shell: powershell
+        shell: cmd
         run: |
-          Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
-        
-          $Script = Join-Path $env:GITHUB_WORKSPACE "scripts\Deploy-ArasPackage.ps1"
-          $Manifest = Join-Path $env:GITHUB_WORKSPACE "Abhishek_Shahane_BV_1\imports.mf"
+          if not exist "%GITHUB_WORKSPACE%\scripts\Deploy-ArasPackage.ps1" (
+            echo ERROR: Deployment script not found!
+            exit /b 1
+          )
 
-          if (!(Test-Path $Script)) {
-              throw "Deployment script not found!"
-          }
+          if not exist "%GITHUB_WORKSPACE%\Abhishek_Shahane_BV_1\imports.mf" (
+            echo ERROR: Manifest file not found!
+            exit /b 1
+          )
 
-          if (!(Test-Path $Manifest)) {
-              throw "Manifest file not found!"
-          }
-
-          Write-Host "Deployment files validated."
+          echo Deployment files validated successfully.
 
       # Step 3: Import package into Aras
       - name: Deploy Aras Package
-        shell: powershell
+        shell: cmd
         env:
           ARAS_PASSWORD: ${{ secrets.ARAS_PASSWORD }}
-
         run: |
-          $Script = Join-Path $env:GITHUB_WORKSPACE "scripts\Deploy-ArasPackage.ps1"
+          powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%GITHUB_WORKSPACE%\scripts\Deploy-ArasPackage.ps1"
 
-          & $Script
+          if errorlevel 1 (
+            echo ERROR: Aras deployment failed!
+            exit /b 1
+          )
 
-          if ($LASTEXITCODE -ne 0) {
-              throw "Aras deployment failed!"
-          }
+          echo Aras deployment command completed successfully.
