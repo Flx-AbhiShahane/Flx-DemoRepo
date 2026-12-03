@@ -1,3 +1,4 @@
+
 param(
     [string]$Server = "http://localhost/Aras_38",
     [string]$Database = "Aras_38_OOTB",
@@ -14,17 +15,24 @@ $Root = Split-Path -Parent $PSScriptRoot
 $ConsoleUpgrade = "D:\Aras and Related Softwares\Aras_28\Aras28\PackageImportExportUtilities\ConsoleUpgrade\ConsoleUpgrade.exe"
 
 # Manifest location
-$Manifest = Join-Path $Root `
-    "Abhishek_Shahane_BV_1\imports.mf"
+$Manifest = Join-Path $Root "Abhishek_Shahane_BV_1\imports.mf"
+
+# Manifest directory
+$ManifestDirectory = Split-Path -Parent $Manifest
 
 # Validate utility
 if (!(Test-Path $ConsoleUpgrade)) {
-    throw "ConsoleUpgrade.exe not found!"
+    throw "ConsoleUpgrade.exe not found: $ConsoleUpgrade"
 }
 
 # Validate manifest
 if (!(Test-Path $Manifest)) {
-    throw "Manifest file not found!"
+    throw "Manifest file not found: $Manifest"
+}
+
+# Validate manifest directory
+if (!(Test-Path $ManifestDirectory)) {
+    throw "Manifest directory not found: $ManifestDirectory"
 }
 
 # Get password securely from environment
@@ -35,6 +43,8 @@ if ([string]::IsNullOrWhiteSpace($Password)) {
 }
 
 Write-Host "Starting Aras package deployment..."
+Write-Host "Manifest: $Manifest"
+Write-Host "Manifest directory: $ManifestDirectory"
 
 $Arguments = @(
     "server=$Server"
@@ -43,13 +53,17 @@ $Arguments = @(
     "password=$Password"
     "release=$Release"
     "mfFile=$Manifest"
+    "dir=$ManifestDirectory"
     "import"
 )
 
+# Execute ConsoleUpgrade
 & $ConsoleUpgrade @Arguments
 
-if ($LASTEXITCODE -ne 0) {
-    throw "Aras package deployment failed!"
+$ExitCode = $LASTEXITCODE
+
+if ($ExitCode -ne 0) {
+    throw "Aras package deployment failed with exit code $ExitCode"
 }
 
-Write-Host "Aras package deployment completed!"
+Write-Host "Aras package deployment completed successfully!"
