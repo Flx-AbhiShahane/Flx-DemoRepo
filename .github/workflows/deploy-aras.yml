@@ -3,6 +3,11 @@ name: Deploy Aras Package
 
 on:
   workflow_dispatch:
+      inputs:
+        package_folder:
+          description: "Enter the package folder name"
+          required: true
+          type: string
 
 permissions:
   contents: read
@@ -30,13 +35,15 @@ jobs:
       # Step 2: Verify deployment files
       - name: Validate Deployment Files
         shell: cmd
+        env:
+          PACKAGE_FOLDER: ${{ inputs.package_folder }}
         run: |
           if not exist "%GITHUB_WORKSPACE%\scripts\Deploy-ArasPackage.ps1" (
             echo ERROR: Deployment script not found!
             exit /b 1
           )
 
-          if not exist "%GITHUB_WORKSPACE%\Abhishek_Shahane_BV_1\imports.mf" (
+          if not exist "%GITHUB_WORKSPACE%\%PACKAGE_FOLDER%\imports.mf" (
             echo ERROR: Manifest file not found!
             exit /b 1
           )
@@ -48,6 +55,7 @@ jobs:
         shell: cmd
         env:
           ARAS_PASSWORD: ${{ secrets.ARAS_PASSWORD }}
+          PACKAGE_FOLDER: ${{ inputs.package_folder }}
         run: |
           powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%GITHUB_WORKSPACE%\scripts\Deploy-ArasPackage.ps1"
 
