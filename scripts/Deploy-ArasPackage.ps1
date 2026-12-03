@@ -82,6 +82,9 @@ $Arguments = @(
     "mfFile=$Manifest"
     "dir=$ManifestDirectory"
     "import"
+    "merge"
+    "verbose"
+    "log=$LogFile"
 )
 
 # Execute ConsoleUpgrade
