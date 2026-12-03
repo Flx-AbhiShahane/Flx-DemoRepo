@@ -31,6 +31,8 @@ jobs:
       - name: Validate Deployment Files
         shell: powershell
         run: |
+          Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+        
           $Script = Join-Path $env:GITHUB_WORKSPACE "scripts\Deploy-ArasPackage.ps1"
           $Manifest = Join-Path $env:GITHUB_WORKSPACE "Abhishek_Shahane_BV_1\imports.mf"
 
