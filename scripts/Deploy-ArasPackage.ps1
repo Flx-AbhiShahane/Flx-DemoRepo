@@ -65,7 +65,7 @@ if (!$PackagePath.StartsWith(
 # STEP 3: Aras Console Upgrade configuration
 # ------------------------------------------------
 
-$ConsoleUpgrade = "D:\Aras and Related Softwares\Latest_Import_Export_Utilities\ConsoleUpgrade\ConsoleUpgrade.exe"
+$ConsoleUpgrade = "D:\Aras Versions and Related Softwares\Latest_Import_Export_Utilities\ConsoleUpgrade\ConsoleUpgrade.exe"
 
 $Manifest = Join-Path $PackagePath "imports.mf"
 
