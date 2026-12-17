@@ -8,6 +8,17 @@ on:
           description: "Enter the package folder name"
           required: true
           type: string
+          
+        target_environment:
+          description: "Select Aras deployment environment"
+          required: true
+          type: choice
+          options:
+            - DEV
+            - DEV2
+            - TEST
+            - TEST2
+            - PROD
 
 permissions:
   contents: read
@@ -18,12 +29,24 @@ concurrency:
 
 jobs:
   deploy:
-    name: Deploy to Local Aras
+    name: Deploy to Aras - ${{ inputs.target_environment }}
 
     if: github.ref == 'refs/heads/main'
 
     runs-on: [self-hosted, windows, x64, aras-local]
 
+    # Select GitHub Environment dynamically
+    environment:
+      name: ${{ inputs.target_environment }}
+
+    # Load environment-specific configuration
+    env:
+      ARAS_SERVER: ${{ vars.ARAS_SERVER }}
+      ARAS_DATABASE: ${{ vars.ARAS_DATABASE }}
+      ARAS_USERNAME: ${{ vars.ARAS_USERNAME }}
+      ARAS_RELEASE: ${{ vars.ARAS_RELEASE }}
+      ARAS_PASSWORD: ${{ secrets.ARAS_PASSWORD }}
+      
     steps:
       # Step 1: Checkout approved repository code
       - name: Checkout Main Branch
@@ -50,24 +73,45 @@ jobs:
 
           echo Deployment files validated successfully.
 
-      # Step 3: Import package into Aras
-      - name: Deploy Aras Package
-        shell: cmd
-        env:
-          ARAS_PASSWORD: ${{ secrets.ARAS_PASSWORD }}
-          PACKAGE_FOLDER: ${{ github.event.inputs.package_folder }}
+      # Step 3: Validate environment configuration
+      - name: Validate Environment Configuration
+        shell: powershell
         run: |
-          echo Selected package: "%PACKAGE_FOLDER%"
-
-          if "%PACKAGE_FOLDER%"=="" (
-            echo ERROR: Package folder input is empty!
-            exit /b 1
-          )
-          powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%GITHUB_WORKSPACE%\scripts\Deploy-ArasPackage.ps1" -PackageFolder "%PACKAGE_FOLDER%"
-
-          if errorlevel 1 (
-            echo ERROR: Aras deployment failed!
-            exit /b 1
+          $RequiredVariables = @(
+            "ARAS_SERVER",
+            "ARAS_DATABASE",
+            "ARAS_USERNAME",
+            "ARAS_RELEASE",
+            "ARAS_PASSWORD"
           )
 
-          echo Aras deployment command completed successfully.
+          foreach ($Variable in $RequiredVariables) {
+            $Value = [Environment]::GetEnvironmentVariable($Variable)
+
+            if ([string]::IsNullOrWhiteSpace($Value)) {
+              Write-Error "Missing required configuration: $Variable"
+              exit 1
+            }
+          }
+
+          Write-Host "Environment configuration validated successfully."
+          Write-Host "Target Environment: $env:GITHUB_JOB"
+
+      # Step 4: Deploy package into selected Aras environment
+      - name: Deploy Aras Package
+        shell: powershell
+        env:
+          PACKAGE_FOLDER: ${{ inputs.package_folder }}
+        run: |
+          Write-Host "Selected Package: $env:PACKAGE_FOLDER"
+          Write-Host "Deployment Environment: ${{ inputs.target_environment }}"
+
+          & "$env:GITHUB_WORKSPACE\scripts\Deploy-ArasPackage.ps1" `
+            -PackageFolder "$env:PACKAGE_FOLDER"
+
+          if ($LASTEXITCODE -ne 0) {
+            Write-Error "Aras deployment failed!"
+            exit 1
+          }
+
+          Write-Host "Aras deployment completed successfully!"
