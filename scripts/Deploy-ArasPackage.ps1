@@ -1,17 +1,41 @@
 
 param(
     [Parameter(Mandatory = $true)]
-    [string]$PackageFolder,
-
-    [string]$Server = "http://localhost/Aras_38",
-    [string]$Database = "Aras_38_OOTB",
-    [string]$Username = "root",
-    [string]$Release = "R38"
+    [string]$PackageFolder
 )
 
 $ErrorActionPreference = "Stop"
 
-# Repository root
+# ------------------------------------------------
+# STEP 1: Read environment-specific configuration
+# ------------------------------------------------
+
+$Server   = $env:ARAS_SERVER
+$Database = $env:ARAS_DATABASE
+$Username = $env:ARAS_USERNAME
+$Release  = $env:ARAS_RELEASE
+$Password = $env:ARAS_PASSWORD
+
+# Validate configuration
+$RequiredValues = @{
+    "ARAS_SERVER"   = $Server
+    "ARAS_DATABASE" = $Database
+    "ARAS_USERNAME" = $Username
+    "ARAS_RELEASE"  = $Release
+    "ARAS_PASSWORD" = $Password
+}
+
+foreach ($Key in $RequiredValues.Keys) {
+
+    if ([string]::IsNullOrWhiteSpace($RequiredValues[$Key])) {
+        throw "$Key environment variable is missing!"
+    }
+}
+
+# ------------------------------------------------
+# STEP 2: Resolve repository and package paths
+# ------------------------------------------------
+
 $Root = Split-Path -Parent $PSScriptRoot
 $Root = [System.IO.Path]::GetFullPath($Root)
 
@@ -19,10 +43,10 @@ $Root = [System.IO.Path]::GetFullPath($Root)
 if ($PackageFolder -notmatch '^[A-Za-z0-9._-]+$' -or
     $PackageFolder -eq "." -or
     $PackageFolder -eq "..") {
+
     throw "Invalid package folder name: $PackageFolder"
 }
 
-# Resolve package directory
 $PackagePath = [System.IO.Path]::GetFullPath(
     (Join-Path $Root $PackageFolder)
 )
@@ -37,42 +61,52 @@ if (!$PackagePath.StartsWith(
     throw "Package folder must be inside repository root."
 }
 
-# Aras utility location
+# ------------------------------------------------
+# STEP 3: Aras Console Upgrade configuration
+# ------------------------------------------------
+
 $ConsoleUpgrade = "D:\Aras and Related Softwares\Latest_Import_Export_Utilities\ConsoleUpgrade\ConsoleUpgrade.exe"
 
-# Manifest location
 $Manifest = Join-Path $PackagePath "imports.mf"
 
-# Manifest directory
 $ManifestDirectory = $PackagePath
 
-# Validate utility
+# ------------------------------------------------
+# STEP 4: Validate files
+# ------------------------------------------------
+
 if (!(Test-Path $ConsoleUpgrade -PathType Leaf)) {
     throw "ConsoleUpgrade.exe not found: $ConsoleUpgrade"
 }
 
-# Validate package folder
 if (!(Test-Path $PackagePath -PathType Container)) {
     throw "Package folder not found: $PackagePath"
 }
 
-# Validate manifest
 if (!(Test-Path $Manifest -PathType Leaf)) {
     throw "Manifest file not found: $Manifest"
 }
 
-# Get password securely from environment
-$Password = $env:ARAS_PASSWORD
+# ------------------------------------------------
+# STEP 5: Display deployment information
+# ------------------------------------------------
 
-if ([string]::IsNullOrWhiteSpace($Password)) {
-    throw "ARAS_PASSWORD is missing!"
-}
+Write-Host "----------------------------------------"
+Write-Host "Starting Aras Package Deployment"
+Write-Host "----------------------------------------"
 
-Write-Host "Starting Aras package deployment..."
-Write-Host "Selected package: $PackageFolder"
-Write-Host "Manifest: $Manifest"
+Write-Host "Package       : $PackageFolder"
+Write-Host "Environment   : $env:ARAS_DATABASE"
+Write-Host "Server        : $Server"
+Write-Host "Database      : $Database"
+Write-Host "Username      : $Username"
+Write-Host "Release       : $Release"
+Write-Host "Manifest      : $Manifest"
 
-# ConsoleUpgrade arguments
+# ------------------------------------------------
+# STEP 6: Prepare ConsoleUpgrade arguments
+# ------------------------------------------------
+
 $Arguments = @(
     "server=$Server"
     "database=$Database"
@@ -86,7 +120,10 @@ $Arguments = @(
     "verbose"
 )
 
-# Execute ConsoleUpgrade
+# ------------------------------------------------
+# STEP 7: Execute Aras deployment
+# ------------------------------------------------
+
 & $ConsoleUpgrade @Arguments
 
 $ExitCode = $LASTEXITCODE
@@ -95,4 +132,6 @@ if ($ExitCode -ne 0) {
     throw "Aras package deployment failed with exit code $ExitCode"
 }
 
-Write-Host "Aras package deployment completed successfully!"
+Write-Host "----------------------------------------"
+Write-Host "Aras package deployment successful!"
+Write-Host "----------------------------------------"
