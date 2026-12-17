@@ -75,43 +75,51 @@ jobs:
 
       # Step 3: Validate environment configuration
       - name: Validate Environment Configuration
-        shell: powershell -ExecutionPolicy Bypass
+        shell: cmd
         run: |
-          $RequiredVariables = @(
-            "ARAS_SERVER",
-            "ARAS_DATABASE",
-            "ARAS_USERNAME",
-            "ARAS_RELEASE",
-            "ARAS_PASSWORD"
+          if "%ARAS_SERVER%"=="" (
+            echo ERROR: ARAS_SERVER is missing!
+            exit /b 1
           )
-
-          foreach ($Variable in $RequiredVariables) {
-            $Value = [Environment]::GetEnvironmentVariable($Variable)
-
-            if ([string]::IsNullOrWhiteSpace($Value)) {
-              Write-Error "Missing required configuration: $Variable"
-              exit 1
-            }
-          }
-
-          Write-Host "Environment configuration validated successfully."
-          Write-Host "Target Environment: $env:GITHUB_JOB"
+      
+          if "%ARAS_DATABASE%"=="" (
+            echo ERROR: ARAS_DATABASE is missing!
+            exit /b 1
+          )
+      
+          if "%ARAS_USERNAME%"=="" (
+            echo ERROR: ARAS_USERNAME is missing!
+            exit /b 1
+          )
+      
+          if "%ARAS_RELEASE%"=="" (
+            echo ERROR: ARAS_RELEASE is missing!
+            exit /b 1
+          )
+      
+          if "%ARAS_PASSWORD%"=="" (
+            echo ERROR: ARAS_PASSWORD is missing!
+            exit /b 1
+          )
+      
+          echo Environment configuration validated successfully.
+          echo Target Environment: %TARGET_ENVIRONMENT%
 
       # Step 4: Deploy package into selected Aras environment
       - name: Deploy Aras Package
-        shell: powershell -ExecutionPolicy Bypass
+        shell: cmd
         env:
           PACKAGE_FOLDER: ${{ inputs.package_folder }}
+          TARGET_ENVIRONMENT: ${{ inputs.target_environment }}
         run: |
-          Write-Host "Selected Package: $env:PACKAGE_FOLDER"
-          Write-Host "Deployment Environment: ${{ inputs.target_environment }}"
-
-          & "$env:GITHUB_WORKSPACE\scripts\Deploy-ArasPackage.ps1" `
-            -PackageFolder "$env:PACKAGE_FOLDER"
-
-          if ($LASTEXITCODE -ne 0) {
-            Write-Error "Aras deployment failed!"
-            exit 1
-          }
-
-          Write-Host "Aras deployment completed successfully!"
+          echo Selected Package: "%PACKAGE_FOLDER%"
+          echo Deployment Environment: "%TARGET_ENVIRONMENT%"
+      
+          powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%GITHUB_WORKSPACE%\scripts\Deploy-ArasPackage.ps1" -PackageFolder "%PACKAGE_FOLDER%"
+      
+          if errorlevel 1 (
+            echo ERROR: Aras deployment failed!
+            exit /b 1
+          )
+      
+          echo Aras deployment completed successfully!
