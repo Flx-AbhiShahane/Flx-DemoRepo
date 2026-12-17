@@ -75,7 +75,7 @@ jobs:
 
       # Step 3: Validate environment configuration
       - name: Validate Environment Configuration
-        shell: powershell
+        shell: powershell -ExecutionPolicy Bypass
         run: |
           $RequiredVariables = @(
             "ARAS_SERVER",
@@ -99,7 +99,7 @@ jobs:
 
       # Step 4: Deploy package into selected Aras environment
       - name: Deploy Aras Package
-        shell: powershell
+        shell: powershell -ExecutionPolicy Bypass
         env:
           PACKAGE_FOLDER: ${{ inputs.package_folder }}
         run: |
