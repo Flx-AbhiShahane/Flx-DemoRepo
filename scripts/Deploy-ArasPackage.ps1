@@ -13,16 +13,18 @@ $ErrorActionPreference = "Stop"
 $Server   = $env:ARAS_SERVER
 $Database = $env:ARAS_DATABASE
 $Username = $env:ARAS_USERNAME
-$Release  = $env:ARAS_RELEASE
 $Password = $env:ARAS_PASSWORD
+$TargetRelease = $env:TARGET_RELEASE
+$Description = $env:IMPORT_DESCRIPTION
 
 # Validate configuration
 $RequiredValues = @{
     "ARAS_SERVER"   = $Server
     "ARAS_DATABASE" = $Database
     "ARAS_USERNAME" = $Username
-    "ARAS_RELEASE"  = $Release
     "ARAS_PASSWORD" = $Password
+    "TARGET_RELEASE" = $TargetRelease
+    "IMPORT_DESCRIPTION" = $Description
 }
 
 foreach ($Key in $RequiredValues.Keys) {
@@ -100,7 +102,8 @@ Write-Host "Environment   : $env:ARAS_DATABASE"
 Write-Host "Server        : $Server"
 Write-Host "Database      : $Database"
 Write-Host "Username      : $Username"
-Write-Host "Release       : $Release"
+Write-Host "Target Release : $TargetRelease"
+Write-Host "Description   : $Description"
 Write-Host "Manifest      : $Manifest"
 
 # ------------------------------------------------
@@ -112,7 +115,8 @@ $Arguments = @(
     "database=$Database"
     "login=$Username"
     "password=$Password"
-    "release=$Release"
+    "targetRelease=$TargetRelease"
+    "description=$Description"
     "mfFile=$Manifest"
     "dir=$ManifestDirectory"
     "import"
