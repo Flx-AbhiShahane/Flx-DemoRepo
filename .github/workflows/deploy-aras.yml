@@ -20,6 +20,16 @@ on:
             - TEST2
             - PROD
 
+        target_release:
+          description: "Target Release"
+          required: true
+          type: string
+  
+        description:
+          description: "Deployment Description"
+          required: true
+          type: string
+
 permissions:
   contents: read
 
@@ -44,8 +54,9 @@ jobs:
       ARAS_SERVER: ${{ vars.ARAS_SERVER }}
       ARAS_DATABASE: ${{ vars.ARAS_DATABASE }}
       ARAS_USERNAME: ${{ vars.ARAS_USERNAME }}
-      ARAS_RELEASE: ${{ vars.ARAS_RELEASE }}
       ARAS_PASSWORD: ${{ secrets.ARAS_PASSWORD }}
+      TARGET_RELEASE: ${{ inputs.target_release }}
+      IMPORT_DESCRIPTION: ${{ inputs.description }}
       
     steps:
       # Step 1: Checkout approved repository code
@@ -92,18 +103,23 @@ jobs:
             exit /b 1
           )
       
-          if "%ARAS_RELEASE%"=="" (
-            echo ERROR: ARAS_RELEASE is missing!
-            exit /b 1
-          )
-      
           if "%ARAS_PASSWORD%"=="" (
             echo ERROR: ARAS_PASSWORD is missing!
             exit /b 1
           )
+
+          if "%TARGET_RELEASE%"=="" (
+            echo ERROR: TARGET_RELEASE is missing!
+            exit /b 1
+          )
+
+          if "%IMPORT_DESCRIPTION%"=="" (
+            echo ERROR: IMPORT_DESCRIPTION is missing!
+            exit /b 1
+          )
       
           echo Environment configuration validated successfully.
-          echo Target Environment: %TARGET_ENVIRONMENT%
+          echo Target Release: %TARGET_RELEASE%
 
       # Step 4: Deploy package into selected Aras environment
       - name: Deploy Aras Package
@@ -114,6 +130,8 @@ jobs:
         run: |
           echo Selected Package: "%PACKAGE_FOLDER%"
           echo Deployment Environment: "%TARGET_ENVIRONMENT%"
+          echo Target Release: "%TARGET_RELEASE%"
+          echo Description: "%IMPORT_DESCRIPTION%"
       
           powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%GITHUB_WORKSPACE%\scripts\Deploy-ArasPackage.ps1" -PackageFolder "%PACKAGE_FOLDER%"
       
