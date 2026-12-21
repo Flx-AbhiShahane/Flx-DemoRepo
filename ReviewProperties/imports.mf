@@ -1,0 +1,7 @@
+<imports>
+  <package name="com.aras.innovator.solution.PLM" path="PLM\Import">
+    <dependson name="com.aras.innovator.solution.ApplicationCore" />
+    <dependson name="ConfigSolutionsVersion12" />
+  </package>
+  <package name="com.watlow.GeneralEnhancements" path="GeneralEnhancements\Import" />
+</imports>

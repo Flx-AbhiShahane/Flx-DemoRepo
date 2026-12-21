@@ -1,0 +1,43 @@
+﻿<AML>
+ <Item type="List" id="E727856CD25140E4878AEA4903983E61" action="add">
+  <description>Review cycle list for Document items, contains number of days the document needed to be reviewed.</description>
+  <name>Document Review Cycle</name>
+  <Relationships>
+   <Item type="Value" id="743D221AD4B345FFB04270A092FE9677" action="add">
+    <inactive>0</inactive>
+    <label xml:lang="en">30</label>
+    <sort_order>30</sort_order>
+    <source_id keyed_name="Document Review Cycle" type="List">E727856CD25140E4878AEA4903983E61</source_id>
+    <value>30</value>
+   </Item>
+   <Item type="Value" id="6C585D9CF7F045FE9874AC694C2A1ABB" action="add">
+    <inactive>0</inactive>
+    <label xml:lang="en">90</label>
+    <sort_order>90</sort_order>
+    <source_id keyed_name="Document Review Cycle" type="List">E727856CD25140E4878AEA4903983E61</source_id>
+    <value>90</value>
+   </Item>
+   <Item type="Value" id="7E7E1518D8CB414081E908ED7144A66E" action="add">
+    <inactive>0</inactive>
+    <label xml:lang="en">180</label>
+    <sort_order>180</sort_order>
+    <source_id keyed_name="Document Review Cycle" type="List">E727856CD25140E4878AEA4903983E61</source_id>
+    <value>180</value>
+   </Item>
+   <Item type="Value" id="68C7791AA5144BD2901941AA01B32D58" action="add">
+    <inactive>0</inactive>
+    <label xml:lang="en">270</label>
+    <sort_order>270</sort_order>
+    <source_id keyed_name="Document Review Cycle" type="List">E727856CD25140E4878AEA4903983E61</source_id>
+    <value>270</value>
+   </Item>
+   <Item type="Value" id="9A2C13684DAE456D802C531D23A99A21" action="add">
+    <inactive>0</inactive>
+    <label xml:lang="en">365</label>
+    <sort_order>365</sort_order>
+    <source_id keyed_name="Document Review Cycle" type="List">E727856CD25140E4878AEA4903983E61</source_id>
+    <value>365</value>
+   </Item>
+  </Relationships>
+ </Item>
+</AML>

@@ -1,0 +1,104 @@
+﻿<AML>
+ <Item type="Form" id="D95D1B10CE6D47CDB7AE755108DBA13D" action="add">
+  <name>Document</name>
+  <Relationships>
+   <Item type="Body" id="1616C23245254BAD80BECBEC29A02D16" action="add">
+    <source_id keyed_name="Document" type="Form">D95D1B10CE6D47CDB7AE755108DBA13D</source_id>
+    <Relationships>
+     <Item type="Field" id="9DA4CE58F3434A8E84523FAED55B3941" action="add">
+      <border_width>0</border_width>
+      <display_length_unit>px</display_length_unit>
+      <field_type>dropdown</field_type>
+      <font_color>#333333</font_color>
+      <font_family>arial, helvetica, sans-serif</font_family>
+      <font_size>8pt</font_size>
+      <font_weight>bold</font_weight>
+      <is_disabled>0</is_disabled>
+      <is_visible>1</is_visible>
+      <label xml:lang="en">Review Cycle</label>
+      <label_position>top</label_position>
+      <list_no_blank>0</list_no_blank>
+      <propertytype_id keyed_name="_review_cycle" type="Property">9FF1AADF4E8B417B89126FB0123BA5A8</propertytype_id>
+      <show_help>1</show_help>
+      <sort_order>6528</sort_order>
+      <source_id keyed_name="1616C23245254BAD80BECBEC29A02D16" type="Body">1616C23245254BAD80BECBEC29A02D16</source_id>
+      <tab_index>105888</tab_index>
+      <tab_stop>1</tab_stop>
+      <x>737</x>
+      <y>170</y>
+      <name>_review_cycle</name>
+     </Item>
+     <Item type="Field" id="0E0119965061440491A8AC035132F0B8" action="add">
+      <border_width>0</border_width>
+      <display_length_unit>px</display_length_unit>
+      <field_type>date</field_type>
+      <font_color>#333333</font_color>
+      <font_family>arial, helvetica, sans-serif</font_family>
+      <font_size>8pt</font_size>
+      <font_weight>bold</font_weight>
+      <is_disabled>0</is_disabled>
+      <is_visible>1</is_visible>
+      <label xml:lang="en">Review Due Date</label>
+      <label_position>top</label_position>
+      <list_no_blank>0</list_no_blank>
+      <propertytype_id keyed_name="_review_due_date" type="Property">22C393E4FAB446D1875C64A752F81064</propertytype_id>
+      <show_help>1</show_help>
+      <sort_order>6656</sort_order>
+      <source_id keyed_name="1616C23245254BAD80BECBEC29A02D16" type="Body">1616C23245254BAD80BECBEC29A02D16</source_id>
+      <tab_index>105504</tab_index>
+      <tab_stop>1</tab_stop>
+      <x>737</x>
+      <y>210</y>
+      <name>_review_due_date</name>
+     </Item>
+	 <Item type="Field" id="C6A9D45B80794581B2F329FB63867106" action="add">
+      <border_width>0</border_width>
+      <display_length_unit>px</display_length_unit>
+      <field_type>date</field_type>
+      <font_color>#333333</font_color>
+      <font_family>arial, helvetica, sans-serif</font_family>
+      <font_size>8pt</font_size>
+      <font_weight>bold</font_weight>
+      <is_disabled>0</is_disabled>
+      <is_visible>1</is_visible>
+      <label xml:lang="en">Last Review Date</label>
+      <label_position>top</label_position>
+      <list_no_blank>0</list_no_blank>
+      <propertytype_id keyed_name="_last_review_date" type="Property">83949C8FD4CF484D81EEA2D6F22382E7</propertytype_id>
+      <show_help>1</show_help>
+      <sort_order>6784</sort_order>
+      <source_id keyed_name="1616C23245254BAD80BECBEC29A02D16" type="Body">1616C23245254BAD80BECBEC29A02D16</source_id>
+      <tab_index>105632</tab_index>
+      <tab_stop>1</tab_stop>
+      <x>570</x>
+      <y>210</y>
+      <name>_last_review_date</name>
+     </Item>
+	 <Item type="Field" id="2CEEEFB3C9484C1E8773E60A4091CE3A" action="add">
+      <border_width>0</border_width>
+      <display_length_unit>px</display_length_unit>
+      <field_type>checkbox</field_type>
+      <font_color>#333333</font_color>
+      <font_family>arial, helvetica, sans-serif</font_family>
+      <font_size>8pt</font_size>
+      <font_weight>bold</font_weight>
+      <is_disabled>0</is_disabled>
+      <is_visible>1</is_visible>
+      <label xml:lang="en">Review Required?</label>
+      <label_position>right</label_position>
+      <list_no_blank>0</list_no_blank>
+      <propertytype_id keyed_name="_review_required" type="Property">777EDA62827E46689BF734819908E87D</propertytype_id>
+      <show_help>1</show_help>
+      <sort_order>6912</sort_order>
+      <source_id keyed_name="1616C23245254BAD80BECBEC29A02D16" type="Body">1616C23245254BAD80BECBEC29A02D16</source_id>
+      <tab_index>105760</tab_index>
+      <tab_stop>1</tab_stop>
+      <x>570</x>
+      <y>170</y>
+      <name>_review_required</name>
+     </Item>
+    </Relationships>
+   </Item>
+   </Relationships>
+ </Item>
+</AML>
