@@ -57,6 +57,7 @@ jobs:
       ARAS_PASSWORD: ${{ secrets.ARAS_PASSWORD }}
       TARGET_RELEASE: ${{ inputs.target_release }}
       IMPORT_DESCRIPTION: ${{ inputs.description }}
+      ARAS_CODETREE_ROOT: ${{ vars.ARAS_CODETREE_ROOT }}
       
     steps:
       # Step 1: Checkout approved repository code
@@ -84,7 +85,23 @@ jobs:
 
           echo Deployment files validated successfully.
 
-      # Step 3: Validate environment configuration
+      # Step 3: Validate Code Tree
+      - name: Validate Code Tree Configuration
+        shell: cmd
+        run: |
+          if "%ARAS_CODETREE_ROOT%"=="" (
+            echo ERROR: ARAS_CODETREE_ROOT is missing!
+            exit /b 1
+          )
+      
+          if not exist "%ARAS_CODETREE_ROOT%\" (
+            echo ERROR: Aras Code Tree directory not found!
+            exit /b 1
+          )
+      
+          echo Code Tree configuration validated.
+    
+      # Step 4: Validate environment configuration
       - name: Validate Environment Configuration
         shell: cmd
         run: |
@@ -121,7 +138,7 @@ jobs:
           echo Environment configuration validated successfully.
           echo Target Release: %TARGET_RELEASE%
 
-      # Step 4: Deploy package into selected Aras environment
+      # Step 5: Deploy package into selected Aras environment
       - name: Deploy Aras Package
         shell: cmd
         env:
@@ -141,3 +158,26 @@ jobs:
           )
       
           echo Aras deployment completed successfully!
+
+      # Step 5: Deploy code-tree into selected Aras environment
+      - name: Deploy Aras Code Tree
+        shell: powershell
+        env:
+          PACKAGE_FOLDER: ${{ inputs.package_folder }}
+        run: |
+          $CodeTreePath = Join-Path `
+            $env:GITHUB_WORKSPACE `
+            "$env:PACKAGE_FOLDER\code-tree"
+      
+          if (!(Test-Path $CodeTreePath -PathType Container)) {
+            Write-Host "No Code Tree changes found."
+            Write-Host "Skipping Code Tree deployment."
+            exit 0
+          }
+      
+          & "$env:GITHUB_WORKSPACE\scripts\Deploy-ArasCodeTree.ps1" `
+            -PackageFolder "$env:PACKAGE_FOLDER"
+      
+          if ($LASTEXITCODE -ne 0) {
+            throw "Code Tree deployment failed."
+          }
