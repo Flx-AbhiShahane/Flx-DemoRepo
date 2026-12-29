@@ -159,25 +159,27 @@ jobs:
       
           echo Aras deployment completed successfully!
 
-      # Step 5: Deploy code-tree into selected Aras environment
+      # Step 6: Deploy code-tree into selected Aras environment
       - name: Deploy Aras Code Tree
-        shell: powershell
+        shell: cmd
         env:
           PACKAGE_FOLDER: ${{ inputs.package_folder }}
         run: |
-          $CodeTreePath = Join-Path `
-            $env:GITHUB_WORKSPACE `
-            "$env:PACKAGE_FOLDER\code-tree"
+          echo Checking Code Tree changes...
       
-          if (!(Test-Path $CodeTreePath -PathType Container)) {
-            Write-Host "No Code Tree changes found."
-            Write-Host "Skipping Code Tree deployment."
-            exit 0
-          }
+          if not exist "%GITHUB_WORKSPACE%\%PACKAGE_FOLDER%\code-tree\" (
+            echo No Code Tree changes found.
+            echo Skipping Code Tree deployment.
+            exit /b 0
+          )
       
-          & "$env:GITHUB_WORKSPACE\scripts\Deploy-ArasCodeTree.ps1" `
-            -PackageFolder "$env:PACKAGE_FOLDER"
+          echo Starting Code Tree deployment...
       
-          if ($LASTEXITCODE -ne 0) {
-            throw "Code Tree deployment failed."
-          }
+          powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%GITHUB_WORKSPACE%\scripts\Deploy-ArasCodeTree.ps1" -PackageFolder "%PACKAGE_FOLDER%"
+      
+          if errorlevel 1 (
+            echo ERROR: Code Tree deployment failed!
+            exit /b 1
+          )
+      
+          echo Code Tree deployment completed successfully!
