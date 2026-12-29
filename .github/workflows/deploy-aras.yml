@@ -21,13 +21,13 @@ on:
             - PROD
 
         target_release:
-          description: "Target Release"
-          required: true
+          description: "Target Release (Required only for AML deployment)"
+          required: false
           type: string
   
         description:
-          description: "Deployment Description"
-          required: true
+          description: "Deployment Description (Required only for AML deployment)"
+          required: false
           type: string
 
 permissions:
@@ -108,22 +108,45 @@ jobs:
         env:
           PACKAGE_FOLDER: ${{ inputs.package_folder }}
         run: |
-          if not exist "%GITHUB_WORKSPACE%\scripts\Deploy-ArasPackage.ps1" (
-            echo ERROR: Deployment script not found!
+          echo Validating deployment package...
+      
+          if not exist "%GITHUB_WORKSPACE%\%PACKAGE_FOLDER%\" (
+            echo ERROR: Package folder not found!
             exit /b 1
           )
-
+      
           if not exist "%GITHUB_WORKSPACE%\%PACKAGE_FOLDER%\imports.mf" (
-            echo ERROR: Manifest file not found!
-            exit /b 1
+            if not exist "%GITHUB_WORKSPACE%\%PACKAGE_FOLDER%\code-tree\" (
+              echo ERROR: Neither imports.mf nor code-tree folder found!
+              echo Package must contain AML changes, Code Tree changes, or both.
+              exit /b 1
+            )
           )
-
-          echo Deployment files validated successfully.
+      
+          if exist "%GITHUB_WORKSPACE%\%PACKAGE_FOLDER%\imports.mf" (
+            echo AML manifest found.
+          ) else (
+            echo No AML manifest found. AML deployment will be skipped.
+          )
+      
+          if exist "%GITHUB_WORKSPACE%\%PACKAGE_FOLDER%\code-tree\" (
+            echo Code Tree folder found.
+          ) else (
+            echo No Code Tree folder found. Code Tree deployment will be skipped.
+          )
+      
+          echo Deployment package validated successfully.
 
       # Step 3: Validate Code Tree
       - name: Validate Code Tree Configuration
         shell: cmd
         run: |
+          if not exist "%GITHUB_WORKSPACE%\%PACKAGE_FOLDER%\code-tree\" (
+            echo No Code Tree changes found.
+            echo Skipping Code Tree configuration validation.
+            exit /b 0
+          )
+      
           if "%ARAS_CODETREE_ROOT%"=="" (
             echo ERROR: ARAS_CODETREE_ROOT is missing!
             exit /b 1
@@ -140,6 +163,12 @@ jobs:
       - name: Validate Environment Configuration
         shell: cmd
         run: |
+          if not exist "%GITHUB_WORKSPACE%\%PACKAGE_FOLDER%\imports.mf" (
+            echo No AML manifest found.
+            echo Skipping AML environment configuration validation.
+            exit /b 0
+          )
+      
           if "%ARAS_SERVER%"=="" (
             echo ERROR: ARAS_SERVER is missing!
             exit /b 1
@@ -159,19 +188,18 @@ jobs:
             echo ERROR: ARAS_PASSWORD is missing!
             exit /b 1
           )
-
+      
           if "%TARGET_RELEASE%"=="" (
             echo ERROR: TARGET_RELEASE is missing!
             exit /b 1
           )
-
+      
           if "%IMPORT_DESCRIPTION%"=="" (
             echo ERROR: IMPORT_DESCRIPTION is missing!
             exit /b 1
           )
       
-          echo Environment configuration validated successfully.
-          echo Target Release: %TARGET_RELEASE%
+          echo AML environment configuration validated.
 
       # Step 5: Deploy package into selected Aras environment
       - name: Deploy Aras Package
@@ -180,6 +208,15 @@ jobs:
           PACKAGE_FOLDER: ${{ inputs.package_folder }}
           TARGET_ENVIRONMENT: ${{ inputs.target_environment }}
         run: |
+          if not exist "%GITHUB_WORKSPACE%\%PACKAGE_FOLDER%\imports.mf" (
+            echo No AML manifest found.
+            echo Skipping AML package deployment.
+            exit /b 0
+          )
+      
+          echo AML manifest found.
+          echo Starting AML deployment...
+      
           echo Selected Package: "%PACKAGE_FOLDER%"
           echo Deployment Environment: "%TARGET_ENVIRONMENT%"
           echo Target Release: "%TARGET_RELEASE%"
@@ -188,11 +225,11 @@ jobs:
           powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%GITHUB_WORKSPACE%\scripts\Deploy-ArasPackage.ps1" -PackageFolder "%PACKAGE_FOLDER%"
       
           if errorlevel 1 (
-            echo ERROR: Aras deployment failed!
+            echo ERROR: Aras AML deployment failed!
             exit /b 1
           )
       
-          echo Aras deployment completed successfully!
+          echo Aras AML deployment completed successfully!
 
       # Step 6: Deploy code-tree into selected Aras environment
       - name: Deploy Aras Code Tree
@@ -218,3 +255,4 @@ jobs:
           )
       
           echo Code Tree deployment completed successfully!
+
