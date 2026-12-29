@@ -60,6 +60,41 @@ jobs:
       ARAS_CODETREE_ROOT: ${{ vars.ARAS_CODETREE_ROOT }}
       
     steps:
+      - name: Verify Aras Runner Permissions
+        shell: cmd
+        run: |
+          echo =====================================
+          echo Checking Runner Account
+          echo =====================================
+      
+          whoami
+      
+          echo =====================================
+          echo Checking Aras Read Access
+          echo =====================================
+      
+          powershell.exe -NoProfile -Command "$p='C:\Program Files (x86)\Aras\Aras_34\Innovator'; Get-ChildItem -LiteralPath $p -ErrorAction Stop | Select-Object -First 5"
+      
+          if errorlevel 1 (
+            echo ERROR: Aras read permission failed!
+            exit /b 1
+          )
+      
+          echo =====================================
+          echo Checking Aras Write Access
+          echo =====================================
+      
+          powershell.exe -NoProfile -Command "$p='C:\Program Files (x86)\Aras\Aras_34\Innovator\Innovator\Server'; $f=Join-Path $p ('permission-test-' + [guid]::NewGuid().ToString() + '.tmp'); Set-Content -LiteralPath $f -Value 'Test' -ErrorAction Stop; Remove-Item -LiteralPath $f -Force -ErrorAction Stop"
+      
+          if errorlevel 1 (
+            echo ERROR: Aras write permission failed!
+            exit /b 1
+          )
+      
+          echo =====================================
+          echo SUCCESS: Permission Verification
+          echo =====================================
+          
       # Step 1: Checkout approved repository code
       - name: Checkout Main Branch
         uses: actions/checkout@v5
