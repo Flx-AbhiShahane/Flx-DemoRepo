@@ -17,6 +17,13 @@ $Root = [System.IO.Path]::GetFullPath(
     (Split-Path -Parent $PSScriptRoot)
 )
 
+if ($PackageFolder -notmatch '^[A-Za-z0-9._-]+$' -or
+    $PackageFolder -eq "." -or
+    $PackageFolder -eq "..") {
+
+    throw "Invalid package folder name: $PackageFolder"
+}
+
 $SourceRoot = [System.IO.Path]::GetFullPath(
     (Join-Path $Root "$PackageFolder\code-tree")
 )
